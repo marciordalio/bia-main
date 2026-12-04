@@ -23,8 +23,15 @@ phases:
       - docker push $REPOSITORY_URI:latest
       - docker push $REPOSITORY_URI:$IMAGE_TAG
       - mkdir -p deploy
-      - cp compose.deploy.yml deploy/docker-compose.yml
-      - sed -i "s|IMAGE_URI|$REPOSITORY_URI:$IMAGE_TAG|" deploy/docker-compose.yml
+      - |
+        cat > deploy/docker-compose.yml <<EOF
+        services:
+          server:
+            image: $REPOSITORY_URI:$IMAGE_TAG
+            container_name: bia
+            ports:
+              - 80:8080
+        EOF
       - cat deploy/docker-compose.yml
 artifacts:
   files:
