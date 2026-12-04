@@ -20,11 +20,13 @@ phases:
       - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$IMAGE_TAG
   post_build:
     commands:
-      - echo Fazendo push da imagem para o ECR...
       - docker push $REPOSITORY_URI:latest
       - docker push $REPOSITORY_URI:$IMAGE_TAG
-      - echo Gerando docker-compose para o Beanstalk
-      - sed -i "s|IMAGE_URI|$REPOSITORY_URI:$IMAGE_TAG|" docker-compose.yml
+      - mkdir -p deploy
+      - cp compose.deploy.yml deploy/compose.yml
+      - sed -i "s|IMAGE_URI|$REPOSITORY_URI:$IMAGE_TAG|" deploy/compose.yml
+      - cat deploy/compose.yml
 artifacts:
   files:
-    - docker-compose.yml
+    - compose.yml
+  base-directory: deploy

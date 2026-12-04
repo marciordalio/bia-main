@@ -1,0 +1,6 @@
+services:
+  server:
+    image: 790505844269.dkr.ecr.us-east-1.amazonaws.com
+    container_name: bia
+    ports:
+      - 80:8080
