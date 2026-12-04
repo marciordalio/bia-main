@@ -1,11 +1,15 @@
 version: 0.2
 
+env:
+  variables:
+    VITE_API_URL: "http://SEU-AMBIENTE.us-east-1.elasticbeanstalk.com"
+
 phases:
   pre_build:
     commands:
       - echo Fazendo login no ECR...      
-      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 380278406175.dkr.ecr.us-east-1.amazonaws.com
-      - REPOSITORY_URI=380278406175.dkr.ecr.us-east-1.amazonaws.com/bia
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 790505844269.dkr.ecr.us-east-1.amazonaws.com
+      - REPOSITORY_URI=790505844269.dkr.ecr.us-east-1.amazonaws.com/bia
       - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
       - IMAGE_TAG=${COMMIT_HASH:=latest}
   build:
@@ -16,11 +20,11 @@ phases:
       - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$IMAGE_TAG
   post_build:
     commands:
-      - echo Build finalizado com sucesso em `date`
       - echo Fazendo push da imagem para o ECR...
       - docker push $REPOSITORY_URI:latest
       - docker push $REPOSITORY_URI:$IMAGE_TAG
-      - echo Gerando artefato da imagem para o ECS
-      - printf '[{"name":"bia","imageUri":"%s"}]' $REPOSITORY_URI:$IMAGE_TAG > imagedefinitions.json
+      - echo Gerando docker-compose para o Beanstalk
+      - sed -i "s|IMAGE_URI|$REPOSITORY_URI:$IMAGE_TAG|" docker-compose.yml
 artifacts:
-  files: imagedefinitions.json
+  files:
+    - docker-compose.yml
